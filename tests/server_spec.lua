@@ -721,12 +721,13 @@ MySQL.query.await=function(query) return query==DQStore.sql.poolList and {{quest
 DQDebug.init();eq(DQSelection.disabled.daily_bus,true)
 DQSelection.disabled={}
 player(51,'LOOT_AVAILABILITY')
-for _,activity in ipairs({'atm','store','uride','cargo'}) do resourceStates[Config.Activities[activity].resource]='started' end
+for _,activity in ipairs({'atm','store','uride','cargo','fishing'}) do resourceStates[Config.Activities[activity].resource]='started' end
 resourceStates.satou_logging='stopped'
 for _,quests in ipairs({list(51).quests,DQDebug.snapshot({citizenid='LOOT_AVAILABILITY'}).quests}) do
     local availability={}
     for _,quest in ipairs(quests) do availability[quest.id]=quest.available end
     eq(availability.daily_atm,false,'normal/debug: inventory observer stopped')
+    eq(availability.daily_fishing,false,'normal/debug: fishing observer stopped')
     eq(availability.weekly_store,false,'normal/debug: inventory observer stopped')
     eq(availability.daily_uride,true,'Uride does not require inventory observer')
     eq(availability.daily_cargo,true,'cargo does not require inventory observer')
@@ -736,6 +737,7 @@ for _,quests in ipairs({list(51).quests,DQDebug.snapshot({citizenid='LOOT_AVAILA
     local availability={}
     for _,quest in ipairs(quests) do availability[quest.id]=quest.available end
     eq(availability.daily_atm,true,'normal/debug: observer restored')
+    eq(availability.daily_fishing,true,'normal/debug: fishing observer restored')
     eq(availability.weekly_store,true,'normal/debug: observer restored')
 end
 ace[51]=true

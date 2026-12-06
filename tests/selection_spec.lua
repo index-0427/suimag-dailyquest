@@ -25,6 +25,9 @@ for _,kind in ipairs({'daily','weekly'}) do
             return name==Config.Activities[activity].resource and 'stopped' or 'started'
         end,now),false,'missing robbery resource')
     end
+    eq(P.eligible(defs[kind..'_fishing'],{crime=false,employment=false},unemployed,function(name)
+        return name=='satou_logging' and 'stopped' or 'started'
+    end,now),false,'fishing requires successful item-removal observer')
     local cargo=defs[kind..'_cargo']
     eq(P.eligible(cargo,{crime=true,employment=false},police,all,now),false,'cargo crime exclusion')
     eq(P.eligible(cargo,{crime=false,employment=false},unemployed,all,now),true,'cargo eligible')
@@ -32,7 +35,7 @@ for _,kind in ipairs({'daily','weekly'}) do
         return name=='satou_logging' and 'stopped' or 'started'
     end,now),true,'cargo uses its own completion event')
     eq(P.eligible(cargo,{crime=false,employment=false},unemployed,function(name)
-        return name=='lunar_heistcontracts' and 'stopped' or 'started'
+        return name=='satou_cargoheist' and 'stopped' or 'started'
     end,now),false,'cargo resource unavailable')
     eq(P.eligible(defs[kind..'_uride'],{crime=true,employment=true},unemployed,all,now),true,'Uride is public work')
 end

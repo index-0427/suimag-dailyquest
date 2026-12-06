@@ -36,7 +36,7 @@
 | daily_recycle | 資源を次の誰かへ | 5箱 | $150000 | jim-recycle：完了通知 |
 | daily_house | ひと仕事して脱出 | 1回 | $150000 + black_coin × 1 | satou_houserobbery：完了通知 |
 | daily_boosting | ターゲット車両を届ける | 1回 | $150000 + black_coin × 1 | gg_boosting：完了通知 |
-| daily_atm | ATM強盗の成果 | 1回 | $150000 + black_coin × 1 | projectx-atmrobbery：戦利品取得通知 |
+| daily_atm | ATM強盗の成果 | 1回 | $150000 + black_coin × 1 | satou_atmrobbery：戦利品取得通知 |
 | daily_store | コンビニ強盗の成果 | 1回 | $150000 + black_coin × 1 | satou_storerobbery：戦利品取得通知 |
 | daily_cargo | カーゴ強盗の成果 | 1回 | $150000 + black_coin × 1 | lunar_heistcontracts：完了通知 |
 | daily_uride | Urideでひと送り | 2回 | $150000 | fr-ride：入金＋精算通知 |
@@ -65,7 +65,7 @@
 | weekly_recycle | 循環する街 | 30箱 | $500000 | jim-recycle：完了通知 |
 | weekly_house | 家強盗の一週間 | 3回 | $500000 + black_coin × 3 | satou_houserobbery：完了通知 |
 | weekly_boosting | 今週のブースティング | 3回 | $500000 + black_coin × 3 | gg_boosting：完了通知 |
-| weekly_atm | 今週のATM強盗 | 3回 | $500000 + black_coin × 3 | projectx-atmrobbery：戦利品取得通知 |
+| weekly_atm | 今週のATM強盗 | 3回 | $500000 + black_coin × 3 | satou_atmrobbery：戦利品取得通知 |
 | weekly_store | 今週のコンビニ強盗 | 3回 | $500000 + black_coin × 3 | satou_storerobbery：戦利品取得通知 |
 | weekly_cargo | 今週のカーゴ強盗 | 3回 | $500000 + black_coin × 3 | lunar_heistcontracts：完了通知 |
 | weekly_uride | 今週のUrideドライバー | 12回 | $500000 | fr-ride：入金＋精算通知 |

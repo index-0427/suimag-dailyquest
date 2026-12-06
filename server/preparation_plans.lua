@@ -26,6 +26,6 @@ DQPreparationPlans = {
     boosting = { label='道具を準備', items={{'gg_boosting_tablet',1},{'lockpick',1},{'gg_wire_cutters',1},{'gg_boost_plate',1},{'gg_rattle_can',1}}, open='boosting', help='タブレットでDクラスの通常契約を選び、車両取得・作業・納車を行ってください。契約や通貨は通常どおり必要です。' },
     atm = { label='ATMへ移動', coords={-203.74,-861.34,30.27,0.0}, help='ATMの破壊操作で黒いお金を獲得してください。手口の条件・待機時間は通常どおりです。' },
     store = { label='店舗へ移動', coords={29.56,-1343.15,29.48,0.0}, help='店舗の開始ギミックから進め、レジ・店内ATM・金庫などから黒いお金を獲得してください。PD人数や道具は通常の条件に従います。' },
-    cargo = { label='契約の道具を準備', items={{'luner_contracts_tablet',1},{'cargo_all',1}}, help='タブレットでカーゴ契約を受注し、成功まで進めてください。PD人数・経験値・契約通貨は通常どおり必要です。' },
+    cargo = { label='契約の道具を準備', items={{'cargo_all',1}}, help='港の受注 NPC でカーゴ強盗の契約を受け、抽選された現場で積荷の木箱を全部開けてください。PD人数は通常どおり必要です。' },
     uride = { label='送迎を計測', help='スマホのUrideドライバーでオンラインにし、プレイヤー送迎かNPCミッションを精算してください。乗客としての利用は対象外です。' },
 }

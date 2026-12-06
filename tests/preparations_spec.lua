@@ -62,7 +62,8 @@ for _,quest in ipairs(Config.Quests) do
     eq(type(plan),'table',quest.id);eq(type(plan.help),'string');eq(type(plan.label),'string')
 end
 eq(P.describe(defs.daily_house).available,true,'unmodified house resource is supported')
-states.satou_logging='stopped';eq(P.describe(defs.daily_atm).available,false);states.satou_logging=nil
+states.satou_logging='stopped';eq(P.describe(defs.daily_atm).available,false)
+eq(P.describe(defs.daily_fishing).available,false,'fishing preparation requires inventory observer');states.satou_logging=nil
 states.qbx_vehiclekeys='stopped';eq(P.describe(defs.daily_drive).available,false);states.qbx_vehiclekeys=nil
 occupied=22;local ok,err=P.precheck(session,defs.daily_meals);eq(ok,false);eq(err,'on_foot_required');occupied=0
 bucket=3;ok,err=P.precheck(session,defs.daily_meals);eq(err,'world_required');bucket=0
@@ -95,7 +96,11 @@ eq(stock.lockpick[1].meta,nil,'existing tool is preserved')
 P.cleanup(session);eq(stock.lockpick[1].count,1)
 failItem='cargo_all'
 ok,err=P.start(session,defs.daily_cargo,valid);eq(ok,false);eq(err,'inventory_full')
-eq(stock.luner_contracts_tablet[1].count,0,'partial grant rolled back');eq(session.preparation,nil)
+eq(session.preparation,nil)
+-- cargo は道具 1 種になったため(2026-11-17 satou_cargoheist)、途中まで渡した分の回収は boosting で確かめる
+failItem='gg_rattle_can'
+ok,err=P.start(session,defs.daily_boosting,valid);eq(ok,false);eq(err,'inventory_full')
+eq(stock.gg_wire_cutters[#stock.gg_wire_cutters].count,0,'partial grant rolled back');eq(session.preparation,nil)
 failItem=nil
 grantHook=function()allowed=false end
 ok,err=P.start(session,defs.daily_cargo,valid);eq(ok,false);eq(err,'forbidden')

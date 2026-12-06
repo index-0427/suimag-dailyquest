@@ -1,6 +1,7 @@
 -- Observes existing local server events. It neither replaces handlers nor cancels them.
 -- All source-resource checks happen before an await; no network progress endpoints.
 local credits = {}
+local sales = {}
 
 local function identity(source)
     return DQRuntime.identity(tonumber(source))
@@ -50,10 +51,16 @@ AddEventHandler('pv_poe:job:complete', function(source, job, amount)
     if not rule or job ~= caller or not DQ.integer(source, 1) then return end
     local cid = identity(source)
     if not cid then return end
+    if rule.soldItems then sales[source] = nil end
     if rule.payment then
         -- Qbox rounds positive payouts before its money event; the legacy job may send the unrounded amount.
         if type(amount) ~= 'number' or amount ~= amount or amount < 0.5 or amount > 1000000000 then return end
         if not takeCredit(source, cid, math.floor(amount + 0.5), rule) then return end
+    end
+    if rule.soldItems then
+        -- Pug emits completion before removing the sold items; wait for the successful removal.
+        sales[source] = { cid=cid, resource=caller, at=GetGameTimer() }
+        return
     end
     DQRuntime.signal(source, cid, activity)
 end)
@@ -81,25 +88,44 @@ AddEventHandler('satou_houserobbery:server:completed', function(houseId, tier, h
     for source, cid in pairs(identities) do DQRuntime.signal(source, cid, activity) end
 end)
 
-AddEventHandler('lunar_contracts:heistCompleted', function(contractIndex, contractName, owner, members)
+-- 2026-11-17 lunar_heistcontracts の cargo から satou_cargoheist へ置き換え(members は source の一覧)
+AddEventHandler('satou_cargoheist:server:completed', function(locationId, host, members)
     local activity = findRule('cargo', GetInvokingResource())
-    if not activity or contractName ~= 'cargo' or not DQ.integer(contractIndex, 0)
-        or type(members) ~= 'table' or #members > 128 then return end
+    if not activity or type(locationId) ~= 'string' or type(members) ~= 'table' or #members > 128 then return end
     local identities = {}
-    -- Lunar sends citizenids; resolve every connected participant before the first DB yield.
-    for _, cid in ipairs(members) do
-        if DQ.identifier(cid) then
-            local player = exports.qbx_core:GetPlayerByCitizenId(cid)
-            local sourceId = player and player.PlayerData and player.PlayerData.source
-            if DQ.integer(sourceId, 1) and identity(sourceId) == cid then identities[sourceId] = cid end
-        end
+    -- Bind all participants before the first DB yield; source IDs can be reused on disconnect.
+    for _, source in ipairs(members) do
+        if DQ.integer(source, 1) and not identities[source] then identities[source] = identity(source) end
     end
-    for sourceId, cid in pairs(identities) do DQRuntime.signal(sourceId, cid, activity) end
+    for source, cid in pairs(identities) do DQRuntime.signal(source, cid, activity) end
 end)
 
--- The installed inventory bridge reports successful grants, with the original resource and recipient.
+-- The installed inventory bridge reports successful item changes with their original resource and owner.
 AddEventHandler('satou_logging:inventory', function(op)
-    if GetInvokingResource() ~= 'ox_inventory' or type(op) ~= 'table' or op.action ~= 'add' then return end
+    if GetInvokingResource() ~= 'ox_inventory' or type(op) ~= 'table' then return end
+    if op.action == 'remove' then
+        local activity, rule = findRule('job', op.resource)
+        if not rule or not rule.soldItems or type(op.actor) ~= 'table' or not DQ.integer(op.actor.src, 1) then return end
+        local sourceId = op.actor.src
+        local sale = sales[sourceId]
+        sales[sourceId] = nil
+        local cid, now = identity(sourceId), GetGameTimer()
+        if not sale or sale.cid ~= cid or sale.resource ~= op.resource or op.actor.cid ~= cid
+            or now < sale.at or now - sale.at > 2000 or type(op.parts) ~= 'table' or #op.parts ~= 1 then return end
+        local part = op.parts[1]
+        if type(part) ~= 'table' or part.to ~= nil or type(part.from) ~= 'table'
+            or part.from.type ~= 'player' or part.from.owner ~= cid
+            or type(part.rows) ~= 'table' or #part.rows == 0 or #part.rows > 128 then return end
+        local item
+        for _, row in ipairs(part.rows) do
+            if type(row) ~= 'table' or type(row.item) ~= 'string' or not rule.soldItems[row.item]
+                or not DQ.integer(row.count, 1, 1000000000) or (item and item ~= row.item) then return end
+            item = row.item
+        end
+        DQRuntime.signal(sourceId, cid, activity)
+        return
+    end
+    if op.action ~= 'add' then return end
     local activity, rule = findRule('loot', op.resource)
     if not rule or type(op.actor) ~= 'table' or not DQ.integer(op.actor.src, 1)
         or type(op.parts) ~= 'table' or #op.parts ~= 1 then return end
@@ -120,7 +146,7 @@ end)
 
 local function clear(sourceId)
     sourceId = tonumber(sourceId)
-    if sourceId then credits[sourceId] = nil end
+    if sourceId then credits[sourceId], sales[sourceId] = nil, nil end
 end
 AddEventHandler('playerDropped', function() clear(source) end)
 AddEventHandler('QBCore:Server:OnPlayerUnload', function(sourceId)

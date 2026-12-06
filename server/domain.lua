@@ -12,7 +12,7 @@ end
 
 function DQ.activityAvailable(rule, state)
     return state(rule.resource) == 'started'
-        and (rule.signal ~= 'loot' or state('satou_logging') == 'started')
+        and ((rule.signal ~= 'loot' and not rule.soldItems) or state('satou_logging') == 'started')
 end
 
 function DQ.validate(config)
@@ -63,6 +63,13 @@ function DQ.validate(config)
         assert(not signalSources[signalKey], 'Ambiguous signal resource')
         signalSources[signalKey] = true
         assert(activity.payment == nil or type(activity.payment) == 'boolean', 'Invalid payment condition')
+        if activity.soldItems ~= nil then
+            assert(activity.signal == 'job' and activity.payment == true, 'Sales require job payments')
+            assert(type(activity.soldItems) == 'table' and next(activity.soldItems), 'Missing sale items')
+            for item, allowed in pairs(activity.soldItems) do
+                assert(DQ.identifier(item) and allowed == true, 'Invalid sale item')
+            end
+        end
         for reason, allowed in pairs(activity.reasons or {}) do
             assert(type(reason) == 'string' and #reason <= 128 and allowed == true, 'Invalid payment reason')
         end
