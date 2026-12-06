@@ -719,6 +719,9 @@ hooks.debugTransaction=nil
 -- Persisted pool exclusions are restored before the server becomes ready.
 MySQL.query.await=function(query) return query==DQStore.sql.poolList and {{quest_id='daily_bus',enabled=0}} or {} end
 DQDebug.init();eq(DQSelection.disabled.daily_bus,true)
+eq(DQSelection.disabled.daily_cargo,true,'cargo is off by default');eq(DQSelection.disabled.daily_store,nil)
+MySQL.query.await=function(query) return query==DQStore.sql.poolList and {{quest_id='daily_cargo',enabled=1}} or {} end
+DQDebug.init();eq(DQSelection.disabled.daily_cargo,nil,'saved pool row re-enables a default-off quest');eq(DQSelection.disabled.weekly_cargo,true)
 DQSelection.disabled={}
 player(51,'LOOT_AVAILABILITY')
 for _,activity in ipairs({'atm','store','uride','cargo','fishing'}) do resourceStates[Config.Activities[activity].resource]='started' end

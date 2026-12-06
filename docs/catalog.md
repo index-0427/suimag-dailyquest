@@ -38,7 +38,7 @@
 | daily_boosting | ターゲット車両を届ける | 1回 | $150000 + black_coin × 1 | gg_boosting：完了通知 |
 | daily_atm | ATM強盗の成果 | 1回 | $150000 + black_coin × 1 | satou_atmrobbery：戦利品取得通知 |
 | daily_store | コンビニ強盗の成果 | 1回 | $150000 + black_coin × 1 | satou_storerobbery：戦利品取得通知 |
-| daily_cargo | カーゴ強盗の成果 | 1回 | $150000 + black_coin × 1 | lunar_heistcontracts：完了通知 |
+| daily_cargo | カーゴ強盗の成果 | 1回 | $150000 + black_coin × 1 | satou_cargoheist：完了通知（初期状態は出題オフ） |
 | daily_uride | Urideでひと送り | 2回 | $150000 | fr-ride：入金＋精算通知 |
 
 ## ウィークリー候補（24種類）
@@ -67,7 +67,7 @@
 | weekly_boosting | 今週のブースティング | 3回 | $500000 + black_coin × 3 | gg_boosting：完了通知 |
 | weekly_atm | 今週のATM強盗 | 3回 | $500000 + black_coin × 3 | satou_atmrobbery：戦利品取得通知 |
 | weekly_store | 今週のコンビニ強盗 | 3回 | $500000 + black_coin × 3 | satou_storerobbery：戦利品取得通知 |
-| weekly_cargo | 今週のカーゴ強盗 | 3回 | $500000 + black_coin × 3 | lunar_heistcontracts：完了通知 |
+| weekly_cargo | 今週のカーゴ強盗 | 3回 | $500000 + black_coin × 3 | satou_cargoheist：完了通知（初期状態は出題オフ） |
 | weekly_uride | 今週のUrideドライバー | 12回 | $500000 | fr-ride：入金＋精算通知 |
 
 ## 数え方
@@ -83,7 +83,7 @@
 - リサイクルは箱の納品完了です。素材の個数では数えません。
 - 家強盗は戦利品取得後にホストが脱出し、完了時の参加者一覧にいるキャラクターが対象です。
   ブースティングは成功フックから通知された参加者が対象です。
-- カーゴ強盗はlunar_heistcontractsのcargo契約の成功1回を数えます。完了通知の参加者が対象です。
+- カーゴ強盗はsatou_cargoheistの成功1回を数えます。完了通知の参加者が対象です。初期状態では出題プールから外しており、デバッグUIのpoolで有効化できます。
   他の契約や途中のアイテム取得では加算しません。
 - ATM強盗・コンビニ強盗は、そのリソースから本人に黒いお金が付与された通知1回を数えます。
   同じ付与で複数スロットに分かれた場合も1回です。部品・ATM本体・コインの取得や譲渡・管理者付与は対象外です。

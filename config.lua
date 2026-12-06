@@ -143,7 +143,7 @@ pair('atm', 'activity', 1, 3, { 'ATM強盗の成果', '今週のATM強盗' },
 pair('store', 'activity', 1, 3, { 'コンビニ強盗の成果', '今週のコンビニ強盗' },
     'コンビニ強盗でレジ・店内ATM・金庫などから黒いお金を獲得する。店舗全体の攻略回数では数えない。', { activity='store', unit='回' })
 pair('cargo', 'activity', 1, 3, { 'カーゴ強盗の成果', '今週のカーゴ強盗' },
-    'カーゴ強盗の契約を成功させる。完了通知に含まれる参加者が対象。', { activity='cargo', unit='回' })
+    'カーゴ強盗の契約を成功させる。完了通知に含まれる参加者が対象。', { activity='cargo', unit='回', defaultOff=true })  -- デバッグUIのpoolで有効化できる
 pair('uride', 'activity', 2, 12, { 'Urideでひと送り', '今週のUrideドライバー' },
     'Urideの運転手としてプレイヤー送迎またはNPCミッションを精算し、運賃を受け取る。乗客としての利用は対象外。', { activity='uride', unit='回' })
 

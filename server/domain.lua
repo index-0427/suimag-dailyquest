@@ -97,6 +97,7 @@ function DQ.validate(config)
         end
 
         assert(quest.quick == nil or type(quest.quick) == 'boolean', 'Invalid quick flag')
+        assert(quest.defaultOff == nil or quest.defaultOff == true, 'Invalid default pool flag')
         for tag, enabled in pairs(quest.tags or {}) do
             assert((tag=='crime' or tag=='employment') and enabled==true, 'Invalid quest tag')
         end

@@ -37,8 +37,10 @@ end
 function D.init()
     MySQL.query.await('SELECT citizenid,quest_id,target,progress,last_day,updated_at FROM suimag_dailyquest_debug_progress LIMIT 0')
     local disabled={}
+    for _,quest in ipairs(Config.Quests) do disabled[quest.id]=quest.defaultOff or nil end
+    -- A saved pool row overrides the config default in both directions.
     for _,row in ipairs(MySQL.query.await(S.sql.poolList)) do
-        if tonumber(row.enabled)==0 then disabled[row.quest_id]=true end
+        disabled[row.quest_id]=tonumber(row.enabled)==0 or nil
     end
     DQSelection.disabled=disabled
 end
