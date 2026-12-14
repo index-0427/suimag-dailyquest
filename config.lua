@@ -55,17 +55,18 @@ Config.Tracking = {
 }
 
 -- 既存リソースを変更せず、確認済みのサーバー内通知を受信する。
--- payment=true は直前のQbox入金と照合。給与・送金・クエスト報酬だけでは進まない。
+-- signal='job' はQboxの入金通知(satou_logging:money)で数える。支払い元リソース・'job:<リソース>:'理由・reasonsで判定。
+-- 給与・送金・クエスト報酬だけでは進まない。
 -- 永続クールダウンは日付更新・リソース再起動でも維持される。
 Config.Activities = {
-    bus = { resource='gg_busjob', signal='job', payment=true, cooldown=30 },
-    garbage = { resource='gg_garbagejob', signal='job', payment=true, cooldown=30 },
-    electrician = { resource='gg_electricianjob', signal='job', payment=true, cooldown=30 },
-    postal = { resource='gg_gopostal', signal='job', payment=true, cooldown=30 },
-    taxi = { resource='gg_taxijob', signal='job', payment=true, reasons={ ['Finshed Taxi Route']=true }, cooldown=30 },
-    gruppe = { resource='gg_gruppejob', signal='job', payment=true, cooldown=30 },
+    bus = { resource='gg_busjob', signal='job', cooldown=30 },
+    garbage = { resource='gg_garbagejob', signal='job', cooldown=30 },
+    electrician = { resource='gg_electricianjob', signal='job', cooldown=30 },
+    postal = { resource='gg_gopostal', signal='job', cooldown=30 },
+    taxi = { resource='gg_taxijob', signal='job', reasons={ ['Finshed Taxi Route']=true }, cooldown=30 },
+    gruppe = { resource='gg_gruppejob', signal='job', cooldown=30 },
     -- 入金理由が失われる環境でも、売却品の減少通知と照合して魚・カニだけを数える。
-    fishing = { resource='pug-fishing', signal='job', payment=true,
+    fishing = { resource='pug-fishing', signal='job',
         reasons={ ['sell-fish']=true, ['sell-crabs']=true, unknown=true }, cooldown=30,
         soldItems={
             fish=true, stripedbass=true, bluefish=true, redfish=true, goldfish=true,
@@ -76,8 +77,8 @@ Config.Activities = {
             bluecrab=true, rockcrab=true, dungenesscrab=true, redcrab=true, snowcrab=true, cookedcrab=true,
         },
     },
-    hunting = { resource='wais-hunting', signal='job', payment=true, cooldown=30 },
-    construction = { resource='tw-builderjob', signal='job', cooldown=60 },
+    hunting = { resource='wais-hunting', signal='job', cooldown=30 },
+    construction = { resource='tw-builderjob', signal='job', reasons={ ['job:tw-builderjob:pay']=true }, cooldown=60 }, -- 時給補填は除外
     cleaning = { resource='kq_powerwashing', signal='job', cooldown=60 },
     recycle = { resource='jim-recycle', signal='recycle', cooldown=5 },
     house = { resource='satou_houserobbery', signal='house', cooldown=60 },
@@ -85,7 +86,7 @@ Config.Activities = {
     atm = { resource='satou_atmrobbery', signal='loot', item='black_money', cooldown=60 },
     store = { resource='satou_storerobbery', signal='loot', item='black_money', cooldown=60 },
     cargo = { resource='satou_cargoheist', signal='cargo', cooldown=60 },   -- 2026-11-17 lunar_heistcontracts から置き換え
-    uride = { resource='fr-ride', signal='job', payment=true,
+    uride = { resource='fr-ride', signal='job',
         reasons={ ['rideshare-earning']=true, ['npc-mission-reward']=true }, cooldown=30 },
 }
 

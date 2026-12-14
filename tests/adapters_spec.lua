@@ -21,8 +21,11 @@ dofile('server/adapters.lua')
 local function event(name,resource,...)
     caller=resource;handlers[name](...)
 end
-local function money(source,amount,reason)
-    event('QBCore:Server:OnMoneyChange','qbx_core',source,'bank',amount,'add',reason)
+local function paid(source,amount,reason,payer,extra)
+    local p={kind='player',owner=players[source],account='cash',action='add',amount=amount,
+        balance=1,reason=reason,resource=payer,src=source,offline=false}
+    for key,value in pairs(extra or {}) do p[key]=value end
+    event('satou_logging:money','qbx_core',p)
 end
 local function removed(item,source,cid)
     return {action='remove',resource='pug-fishing',actor={src=source or 1,cid=cid or 'ONE'},
@@ -31,10 +34,9 @@ end
 local total=0
 for activity,rule in pairs(Config.Activities) do
     if rule.signal=='job' then
-        local reason='job-pay'
+        local reason='unknown'
         if rule.reasons then for value in pairs(rule.reasons) do reason=value;break end end
-        if rule.payment then money(1,1000,reason) end
-        event('pv_poe:job:complete',rule.resource,1,rule.resource,rule.payment and 1000 or nil)
+        paid(1,1000,reason,rule.resource)
         if rule.soldItems then
             eq(#calls,total,'sale waits for item removal')
             event('satou_logging:inventory','ox_inventory',removed('fish'))
@@ -42,10 +44,6 @@ for activity,rule in pairs(Config.Activities) do
         total=total+1
         eq(#calls,total,'working adapter '..activity)
         eq(calls[#calls].activity,activity)
-        if rule.payment then
-            event('pv_poe:job:complete',rule.resource,1,rule.resource,1000)
-            eq(#calls,total,'same payment cannot count twice')
-        end
     end
 end
 event('skybp:mining:done','jim-recycle',1);total=total+1;eq(calls[total].activity,'recycle')
@@ -53,46 +51,44 @@ event('skybp:boostComplete','gg_boosting',1);total=total+1;eq(calls[total].activ
 event('satou_houserobbery:server:completed','satou_houserobbery',1,1,1,{1,1,2})
 total=total+2;eq(#calls,total,'house participants deduplicated')
 local before=#calls
--- Untrusted network origin, forged job key and non-allowlisted resource.
-money(1,2000,'job-pay')
-event('pv_poe:job:complete',nil,1,'gg_busjob',2000)
-event('pv_poe:job:complete','evil',1,'gg_busjob',2000)
-event('pv_poe:job:complete','gg_busjob',1,'gg_garbagejob',2000)
+-- Jobs paying through the qb compatibility object are reported as qbx_core; their job reason names them.
+for reason,activity in pairs({['job:wais-hunting:sell']='hunting',['job:tw-builderjob:pay']='construction',
+        ['job:gg_busjob:pay']='bus',['job:kq_powerwashing:pay']='cleaning'}) do
+    paid(1,2000,reason,'qbx_core');before=before+1
+    eq(#calls,before,reason);eq(calls[#calls].activity,activity)
+end
+paid(1,2000,'job:kq_powerwashing:pay','kq_link');before=before+1;eq(calls[#calls].activity,'cleaning')
+-- Untrusted origins, unrelated payouts and malformed credits never count.
+paid(1,2000,'unknown','kq_link')
+paid(1,2000,'tw-builderjob hourly top-up','qbx_core')
+paid(1,2000,'tw-builderjob hourly top-up','tw-builderjob')
+paid(1,2000,'job:gg_taxijob:pay','gg_taxijob')
+paid(1,2000,'job:evil:pay','evil')
+paid(1,2000,'unknown','qbx_core')
+paid(1,2000,'unknown',nil)
+paid(1,4000,'dailyquest:42','suimag-dailyquest')
+paid(1,6000,'sell-gems','pug-fishing')
+for _,origin in ipairs({false,'evil','satou_logging','gg_busjob'}) do
+    caller=origin or nil
+    handlers['satou_logging:money']({kind='player',owner='ONE',account='cash',action='add',amount=2000,
+        reason='job:gg_busjob:pay',resource='gg_busjob',src=1})
+end
+event('satou_logging:money','qbx_core',false)
+for _,extra in ipairs({{kind='society'},{action='remove'},{action='set'},{account='crypto'},{offline=true},
+        {amount=0},{amount=-1},{amount=1.5},{amount=0/0},{src='1'},{src=0},{owner='OTHER'}}) do
+    paid(1,2000,'job:gg_busjob:pay','gg_busjob',extra)
+end
+players[1]='OTHER';paid(1,7000,'job:gg_busjob:pay','gg_busjob',{owner='ONE'});players[1]='ONE'
+states['wais-hunting']='stopped';paid(1,2000,'job:wais-hunting:sell','wais-hunting');states['wais-hunting']=nil
+eq(#calls,before,'rejected payouts')
+paid(1,6001,'sell-crabs','pug-fishing');eq(#calls,before,'crab payment alone is insufficient')
+event('satou_logging:inventory','ox_inventory',removed('bluecrab'));before=before+1;eq(#calls,before)
+states['jim-recycle']='stopped'
+event('skybp:mining:done','jim-recycle',1);eq(#calls,before,'stopped resource')
 event('skybp:mining:done',nil,1)
 event('skybp:boostComplete','skybp_events',1)
 event('satou_houserobbery:server:completed',nil,1,1,1,{1,2})
-eq(#calls,before)
-event('pv_poe:job:complete','gg_busjob',1,'gg_busjob',2000);before=before+1;eq(#calls,before)
-money(1,3000,'job-pay');timer=timer+2001
-event('pv_poe:job:complete','gg_busjob',1,'gg_busjob',3000);eq(#calls,before,'expired payment')
-money(1,4000,'dailyquest:42')
-event('pv_poe:job:complete','gg_busjob',1,'gg_busjob',4000);eq(#calls,before,'quest rewards excluded')
-event('QBCore:Server:OnMoneyChange',nil,1,'bank',5000,'add','job-pay')
-event('pv_poe:job:complete','gg_busjob',1,'gg_busjob',5000);eq(#calls,before,'network money spoof')
-money(1,6000,'sell-gems')
-event('pv_poe:job:complete','pug-fishing',1,'pug-fishing',6000);eq(#calls,before,'gem sales not fishing')
-money(1,6001,'sell-crabs')
-event('pv_poe:job:complete','pug-fishing',1,'pug-fishing',6001);eq(#calls,before,'crab payment alone is insufficient')
-event('satou_logging:inventory','ox_inventory',removed('bluecrab'));before=before+1;eq(#calls,before)
-money(1,7000,'job-pay');players[1]='OTHER'
-event('pv_poe:job:complete','gg_busjob',1,'gg_busjob',7000);eq(#calls,before,'source reuse')
-money(1,8000,'job-pay')
-event('QBCore:Server:OnPlayerUnload','qbx_core',1)
-event('pv_poe:job:complete','gg_busjob',1,'gg_busjob',8000);eq(#calls,before,'logout clears credits')
-money(1,9000,'job-pay')
-event('QBCore:Server:PlayerLoaded','qbx_core',{PlayerData={source=1}})
-event('pv_poe:job:complete','gg_busjob',1,'gg_busjob',9000);eq(#calls,before,'reload clears credits')
-states['jim-recycle']='stopped'
-event('skybp:mining:done','jim-recycle',1);eq(#calls,before,'stopped resource')
--- No job progress from removal/set/zero/fractional/NaN monetary data.
-for _,amount in ipairs({0,-1,1.5,0/0}) do
-    money(1,amount,'job-pay')
-    event('pv_poe:job:complete','gg_busjob',1,'gg_busjob',amount)
-end
-eq(#calls,before)
-money(1,2,'job-pay')
-event('pv_poe:job:complete','gg_busjob',1,'gg_busjob',1.5)
-before=before+1;eq(#calls,before,'unrounded job payout matches Qbox rounding')
+eq(#calls,before,'untrusted completion origins')
 -- Capture all member identities before a yielding operation can recycle another member source.
 local original=DQRuntime.signal
 DQRuntime.signal=function(source,cid,activity)
@@ -106,20 +102,16 @@ eq(cids.A,true);eq(cids.B,true)
 DQRuntime.signal=original
 players[1],players[2]='ONE','TWO'
 
--- Uride counts only driver payouts from its own server, including NPC missions.
+-- Uride counts only driver payouts, including NPC missions.
 for i,reason in ipairs({'rideshare-earning','npc-mission-reward'}) do
     before=#calls
-    money(1,10000+i,reason)
-    eq(#calls,before,'money alone is not a trip')
-    event('pv_poe:job:complete','fr-ride',1,'fr-ride',10000+i)
+    paid(1,10000+i,reason,'fr-ride')
     eq(#calls,before+1,reason);eq(calls[#calls].activity,'uride')
 end
 before=#calls
-money(1,11000,'rideshare-fare')
-event('pv_poe:job:complete','fr-ride',1,'fr-ride',11000)
-event('pv_poe:job:complete','fr-ride',1,'fr-ride',12000)
-event('pv_poe:job:complete',nil,1,'fr-ride',12000)
-eq(#calls,before,'passenger payments, missing credits and network reports are excluded')
+paid(1,11000,'rideshare-fare','fr-ride')
+eq(#calls,before,'passenger payments are excluded')
+eq(handlers['pv_poe:job:complete'],nil,'no completion hook is required from job resources')
 eq(handlers['rideshare:npc:completeMission'],nil,'no client mission subscription')
 eq(handlers['projectx-atmrobbery:server:AddExperience'],nil,'no client minigame subscription')
 
@@ -214,14 +206,13 @@ eq(#calls,before+2,'all cargo identities captured before storage can yield')
 local captured={[calls[#calls].cid]=true,[calls[#calls-1].cid]=true}
 eq(captured.ONE,true);eq(captured.TWO,true)
 DQRuntime.signal=original
--- Fishing payouts lose their reason in the installed wrapper, so require the sold-item removal too.
+-- Fishing payouts may lose their reason, so require the sold-item removal too.
 players[1],players[2]='ONE','TWO'
 local saleAmount=20000
 local function sale(reason)
     event('QBCore:Server:OnPlayerUnload','qbx_core',1)
     saleAmount=saleAmount+1
-    money(1,saleAmount,reason or 'unknown')
-    event('pv_poe:job:complete','pug-fishing',1,'pug-fishing',saleAmount)
+    paid(1,saleAmount,reason or 'unknown','pug-fishing')
 end
 for item in pairs(Config.Activities.fishing.soldItems) do
     before=#calls
@@ -234,9 +225,6 @@ for item in pairs(Config.Activities.fishing.soldItems) do
     eq(calls[#calls].activity,'fishing')
     event('satou_logging:inventory','ox_inventory',op)
     eq(#calls,before+1,'removal cannot be reused')
-    event('pv_poe:job:complete','pug-fishing',1,'pug-fishing',saleAmount)
-    event('satou_logging:inventory','ox_inventory',op)
-    eq(#calls,before+1,'payment cannot be reused')
 end
 for _,item in ipairs({'diamond','emerald','ruby','sapphire','yellowdiamond','captainskull','fishingrod'}) do
     before=#calls
@@ -305,20 +293,16 @@ sale();states['pug-fishing']='stopped'
 event('satou_logging:inventory','ox_inventory',removed('fish'));eq(#calls,before,'fishing stopped')
 states['pug-fishing']=nil
 event('QBCore:Server:OnPlayerUnload','qbx_core',1)
-money(1,30000,'unknown')
-event('satou_logging:inventory','ox_inventory',removed('fish'));eq(#calls,before,'money and removal need a completion')
-event('QBCore:Server:OnPlayerUnload','qbx_core',1)
-event('pv_poe:job:complete','pug-fishing',1,'pug-fishing',30001)
-event('satou_logging:inventory','ox_inventory',removed('fish'));eq(#calls,before,'completion and removal need payment')
+paid(1,30000,'unknown','qbx_core')
+event('satou_logging:inventory','ox_inventory',removed('fish'));eq(#calls,before,'unattributed payout is not a sale')
 sale()
-event('pv_poe:job:complete','pug-fishing',1,'pug-fishing',saleAmount+1)
-event('satou_logging:inventory','ox_inventory',removed('fish'));eq(#calls,before,'later unmatched completion clears prior sale')
+paid(1,30001,'sell-gems','pug-fishing')
+event('satou_logging:inventory','ox_inventory',removed('fish'));eq(#calls,before,'later gem payout clears prior sale')
 sale('sell-gems')
 event('satou_logging:inventory','ox_inventory',removed('fish'));eq(#calls,before,'explicit gem payment still rejected')
 event('QBCore:Server:OnPlayerUnload','qbx_core',1)
 event('satou_logging:inventory','ox_inventory',removed('fish'))
-money(1,30002,'unknown')
-event('pv_poe:job:complete','pug-fishing',1,'pug-fishing',30002)
+paid(1,30002,'unknown','pug-fishing')
 eq(#calls,before,'earlier removals cannot satisfy a later sale')
 sale('sell-fish')
 event('satou_logging:inventory','ox_inventory',removed('fish'))

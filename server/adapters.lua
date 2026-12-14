@@ -1,40 +1,9 @@
 -- Observes existing local server events. It neither replaces handlers nor cancels them.
 -- All source-resource checks happen before an await; no network progress endpoints.
-local credits = {}
 local sales = {}
 
 local function identity(source)
     return DQRuntime.identity(tonumber(source))
-end
-
-AddEventHandler('QBCore:Server:OnMoneyChange', function(source, account, amount, operation, reason)
-    if GetInvokingResource() ~= 'qbx_core' or operation ~= 'add'
-        or (account ~= 'cash' and account ~= 'bank') or not DQ.integer(amount, 1, 1000000000) then return end
-    if type(reason) == 'string' and reason:sub(1, 11) == 'dailyquest:' then return end
-    local cid = identity(source)
-    if not cid then return end
-    local now, queue = GetGameTimer(), credits[source] or {}
-    local fresh = {}
-    for _, credit in ipairs(queue) do
-        if credit.cid == cid and now >= credit.at and now - credit.at <= 2000 then fresh[#fresh+1] = credit end
-    end
-    fresh[#fresh+1] = { cid=cid, amount=amount, reason=reason, at=now }
-    if #fresh > 16 then table.remove(fresh, 1) end
-    credits[source] = fresh
-end)
-
-local function takeCredit(source, cid, amount, rule)
-    local queue = credits[source] or {}
-    local now = GetGameTimer()
-    for i = #queue, 1, -1 do
-        local credit = queue[i]
-        if credit.cid == cid and credit.amount == amount and now >= credit.at and now - credit.at <= 2000
-            and (not rule.reasons or rule.reasons[credit.reason]) then
-            table.remove(queue, i)
-            return true
-        end
-    end
-    return false
 end
 
 local function findRule(signal, caller)
@@ -45,21 +14,34 @@ local function findRule(signal, caller)
     end
 end
 
-AddEventHandler('pv_poe:job:complete', function(source, job, amount)
-    local caller = GetInvokingResource()
-    local activity, rule = findRule('job', caller)
-    if not rule or job ~= caller or not DQ.integer(source, 1) then return end
-    local cid = identity(source)
-    if not cid then return end
-    if rule.soldItems then sales[source] = nil end
-    if rule.payment then
-        -- Qbox rounds positive payouts before its money event; the legacy job may send the unrounded amount.
-        if type(amount) ~= 'number' or amount ~= amount or amount < 0.5 or amount > 1000000000 then return end
-        if not takeCredit(source, cid, math.floor(amount + 0.5), rule) then return end
+-- A job payout belongs to a rule by its paying resource, a 'job:<resource>:...' reason or an allowlisted reason.
+-- The paying resource can be reported as qbx_core when a job pays through the qb compatibility object.
+local function findPayout(payer, reason)
+    local job = reason:match('^job:([^:]+):')
+    for activity, rule in pairs(Config.Activities) do
+        if rule.signal == 'job' and (rule.resource == payer or rule.resource == job
+                or (rule.reasons and rule.reasons[reason] and reason ~= 'unknown'))
+            and DQ.activityAvailable(rule, GetResourceState) then return activity, rule end
     end
+end
+
+-- qbx_core reports every successful credit with the resource that requested it (satou_logging patch).
+-- Jobs are counted at payout, so no job resource needs a completion hook.
+AddEventHandler('satou_logging:money', function(p)
+    if GetInvokingResource() ~= 'qbx_core' or type(p) ~= 'table' or p.kind ~= 'player' or p.action ~= 'add'
+        or p.offline or (p.account ~= 'cash' and p.account ~= 'bank')
+        or not DQ.integer(p.amount, 1, 1000000000) or not DQ.integer(p.src, 1) then return end
+    local reason = type(p.reason) == 'string' and p.reason or 'unknown'
+    local activity, rule = findPayout(type(p.resource) == 'string' and p.resource or nil, reason)
+    if not rule then return end
+    local source = p.src
+    if rule.soldItems then sales[source] = nil end
+    if rule.reasons and not rule.reasons[reason] then return end
+    local cid = identity(source)
+    if not cid or cid ~= p.owner then return end
     if rule.soldItems then
-        -- Pug emits completion before removing the sold items; wait for the successful removal.
-        sales[source] = { cid=cid, resource=caller, at=GetGameTimer() }
+        -- Pug pays before removing the sold items; wait for the successful removal.
+        sales[source] = { cid=cid, resource=rule.resource, at=GetGameTimer() }
         return
     end
     DQRuntime.signal(source, cid, activity)
@@ -146,7 +128,7 @@ end)
 
 local function clear(sourceId)
     sourceId = tonumber(sourceId)
-    if sourceId then credits[sourceId], sales[sourceId] = nil, nil end
+    if sourceId then sales[sourceId] = nil end
 end
 AddEventHandler('playerDropped', function() clear(source) end)
 AddEventHandler('QBCore:Server:OnPlayerUnload', function(sourceId)

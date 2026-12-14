@@ -23,23 +23,23 @@
 | daily_cycle | ペダルをこいで | 3km | $150000 | OneSyncのサーバー位置観測 |
 | daily_drive | 今日のドライブ | 8km | $150000 | OneSyncのサーバー位置観測 |
 | daily_duty | 今日の勤務 | 30分 | $150000 + white_coin × 1 | Qboxの出勤状態 |
-| daily_bus | 街の足を支える | 1回 | $150000 | gg_busjob：入金＋精算通知 |
-| daily_garbage | 街をきれいに | 1回 | $150000 | gg_garbagejob：入金＋精算通知 |
-| daily_electrician | 街に明かりを | 2回 | $150000 | gg_electricianjob：入金＋精算通知 |
-| daily_postal | 今日のお届けもの | 2回 | $150000 | gg_gopostal：入金＋精算通知 |
-| daily_taxi | お客様を目的地へ | 2回 | $150000 | gg_taxijob：入金＋精算通知 |
-| daily_gruppe | 大切な荷物を守る | 1回 | $150000 | gg_gruppejob：入金＋精算通知 |
-| daily_fishing | 今日の水揚げ | 1回 | $150000 | pug-fishing：入金＋精算通知 |
-| daily_hunting | 狩りの成果 | 1回 | $150000 | wais-hunting：入金＋精算通知 |
-| daily_construction | 街づくりに参加 | 1回 | $150000 | tw-builderjob：完了通知 |
-| daily_cleaning | 高圧洗浄の日 | 1回 | $150000 | kq_powerwashing：完了通知 |
+| daily_bus | 街の足を支える | 1回 | $150000 | gg_busjob：入金通知 |
+| daily_garbage | 街をきれいに | 1回 | $150000 | gg_garbagejob：入金通知 |
+| daily_electrician | 街に明かりを | 2回 | $150000 | gg_electricianjob：入金通知 |
+| daily_postal | 今日のお届けもの | 2回 | $150000 | gg_gopostal：入金通知 |
+| daily_taxi | お客様を目的地へ | 2回 | $150000 | gg_taxijob：入金通知 |
+| daily_gruppe | 大切な荷物を守る | 1回 | $150000 | gg_gruppejob：入金通知 |
+| daily_fishing | 今日の水揚げ | 1回 | $150000 | pug-fishing：入金通知 |
+| daily_hunting | 狩りの成果 | 1回 | $150000 | wais-hunting：入金通知 |
+| daily_construction | 街づくりに参加 | 1回 | $150000 | tw-builderjob：入金通知 |
+| daily_cleaning | 高圧洗浄の日 | 1回 | $150000 | kq_powerwashing：入金通知 |
 | daily_recycle | 資源を次の誰かへ | 5箱 | $150000 | jim-recycle：完了通知 |
 | daily_house | ひと仕事して脱出 | 1回 | $150000 + black_coin × 1 | satou_houserobbery：完了通知 |
 | daily_boosting | ターゲット車両を届ける | 1回 | $150000 + black_coin × 1 | gg_boosting：完了通知 |
 | daily_atm | ATM強盗の成果 | 1回 | $150000 + black_coin × 1 | satou_atmrobbery：戦利品取得通知 |
 | daily_store | コンビニ強盗の成果 | 1回 | $150000 + black_coin × 1 | satou_storerobbery：戦利品取得通知 |
 | daily_cargo | カーゴ強盗の成果 | 1回 | $150000 + black_coin × 1 | satou_cargoheist：完了通知（初期状態は出題オフ） |
-| daily_uride | Urideでひと送り | 2回 | $150000 | fr-ride：入金＋精算通知 |
+| daily_uride | Urideでひと送り | 2回 | $150000 | fr-ride：入金通知 |
 
 ## ウィークリー候補（24種類）
 
@@ -52,23 +52,23 @@
 | weekly_cycle | サイクリング週間 | 20km | $500000 | OneSyncのサーバー位置観測 |
 | weekly_drive | 街をつなぐドライバー | 60km | $500000 | OneSyncのサーバー位置観測 |
 | weekly_duty | 一週間のお仕事 | 180分 | $500000 + white_coin × 3 | Qboxの出勤状態 |
-| weekly_bus | バス運行の一週間 | 5回 | $500000 | gg_busjob：入金＋精算通知 |
-| weekly_garbage | ごみ回収のエキスパート | 5回 | $500000 | gg_garbagejob：入金＋精算通知 |
-| weekly_electrician | 電気設備を守る | 10回 | $500000 | gg_electricianjob：入金＋精算通知 |
-| weekly_postal | 配達の頼れる人 | 10回 | $500000 | gg_gopostal：入金＋精算通知 |
-| weekly_taxi | 今週のタクシードライバー | 12回 | $500000 | gg_taxijob：入金＋精算通知 |
-| weekly_gruppe | 現金輸送のプロ | 5回 | $500000 | gg_gruppejob：入金＋精算通知 |
-| weekly_fishing | 一週間の漁獲便り | 5回 | $500000 | pug-fishing：入金＋精算通知 |
-| weekly_hunting | ハンターの一週間 | 5回 | $500000 | wais-hunting：入金＋精算通知 |
-| weekly_construction | 今週の建築クルー | 4回 | $500000 | tw-builderjob：完了通知 |
-| weekly_cleaning | 街を磨く一週間 | 4回 | $500000 | kq_powerwashing：完了通知 |
+| weekly_bus | バス運行の一週間 | 5回 | $500000 | gg_busjob：入金通知 |
+| weekly_garbage | ごみ回収のエキスパート | 5回 | $500000 | gg_garbagejob：入金通知 |
+| weekly_electrician | 電気設備を守る | 10回 | $500000 | gg_electricianjob：入金通知 |
+| weekly_postal | 配達の頼れる人 | 10回 | $500000 | gg_gopostal：入金通知 |
+| weekly_taxi | 今週のタクシードライバー | 12回 | $500000 | gg_taxijob：入金通知 |
+| weekly_gruppe | 現金輸送のプロ | 5回 | $500000 | gg_gruppejob：入金通知 |
+| weekly_fishing | 一週間の漁獲便り | 5回 | $500000 | pug-fishing：入金通知 |
+| weekly_hunting | ハンターの一週間 | 5回 | $500000 | wais-hunting：入金通知 |
+| weekly_construction | 今週の建築クルー | 4回 | $500000 | tw-builderjob：入金通知 |
+| weekly_cleaning | 街を磨く一週間 | 4回 | $500000 | kq_powerwashing：入金通知 |
 | weekly_recycle | 循環する街 | 30箱 | $500000 | jim-recycle：完了通知 |
 | weekly_house | 家強盗の一週間 | 3回 | $500000 + black_coin × 3 | satou_houserobbery：完了通知 |
 | weekly_boosting | 今週のブースティング | 3回 | $500000 + black_coin × 3 | gg_boosting：完了通知 |
 | weekly_atm | 今週のATM強盗 | 3回 | $500000 + black_coin × 3 | satou_atmrobbery：戦利品取得通知 |
 | weekly_store | 今週のコンビニ強盗 | 3回 | $500000 + black_coin × 3 | satou_storerobbery：戦利品取得通知 |
 | weekly_cargo | 今週のカーゴ強盗 | 3回 | $500000 + black_coin × 3 | satou_cargoheist：完了通知（初期状態は出題オフ） |
-| weekly_uride | 今週のUrideドライバー | 12回 | $500000 | fr-ride：入金＋精算通知 |
+| weekly_uride | 今週のUrideドライバー | 12回 | $500000 | fr-ride：入金通知 |
 
 ## 数え方
 

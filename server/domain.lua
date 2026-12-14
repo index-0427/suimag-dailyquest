@@ -62,9 +62,8 @@ function DQ.validate(config)
         local signalKey = activity.signal .. ':' .. activity.resource
         assert(not signalSources[signalKey], 'Ambiguous signal resource')
         signalSources[signalKey] = true
-        assert(activity.payment == nil or type(activity.payment) == 'boolean', 'Invalid payment condition')
         if activity.soldItems ~= nil then
-            assert(activity.signal == 'job' and activity.payment == true, 'Sales require job payments')
+            assert(activity.signal == 'job', 'Sales require job payments')
             assert(type(activity.soldItems) == 'table' and next(activity.soldItems), 'Missing sale items')
             for item, allowed in pairs(activity.soldItems) do
                 assert(DQ.identifier(item) and allowed == true, 'Invalid sale item')
