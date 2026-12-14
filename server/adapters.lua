@@ -14,18 +14,33 @@ local function findRule(signal, caller)
     end
 end
 
--- A job payout belongs to a rule by its paying resource, a 'job:<resource>:...' reason or an allowlisted reason.
--- The paying resource can be reported as qbx_core when a job pays through the qb compatibility object.
+-- Job quests are counted from payouts that qbx_core reports through its satou_logging patch.
+-- Without that patch no job quest could progress, so they are kept out of the draw.
+local core = LoadResourceFile('qbx_core', 'server/player.lua')
+DQ.payoutBridge = type(core) == 'string' and core:find("'satou_logging:money'", 1, true) ~= nil
+if not DQ.payoutBridge then
+    print('^3[suimag-dailyquest] qbx_core does not emit satou_logging:money; job quests are disabled.^0')
+end
+
+-- Resources that pay on behalf of a job; their payouts are attributed by reason instead.
+-- qbx_core is reported when a job pays through the qb compatibility object, kq_link pays for kq jobs.
+local FORWARDERS = { qbx_core=true, kq_link=true }
+
 local function findPayout(payer, reason)
-    local job = reason:match('^job:([^:]+):')
+    local available = {}
     for activity, rule in pairs(Config.Activities) do
-        if rule.signal == 'job' and (rule.resource == payer or rule.resource == job
-                or (rule.reasons and rule.reasons[reason] and reason ~= 'unknown'))
-            and DQ.activityAvailable(rule, GetResourceState) then return activity, rule end
+        if rule.signal == 'job' and DQ.activityAvailable(rule, GetResourceState) then
+            if rule.resource == payer then return activity, rule end
+            available[activity] = rule
+        end
+    end
+    if not FORWARDERS[payer] then return end
+    local job = reason:match('^job:([^:]+):')
+    for activity, rule in pairs(available) do
+        if rule.resource == job or (rule.reasons and rule.reasons[reason]) then return activity, rule end
     end
 end
 
--- qbx_core reports every successful credit with the resource that requested it (satou_logging patch).
 -- Jobs are counted at payout, so no job resource needs a completion hook.
 AddEventHandler('satou_logging:money', function(p)
     if GetInvokingResource() ~= 'qbx_core' or type(p) ~= 'table' or p.kind ~= 'player' or p.action ~= 'add'
@@ -35,10 +50,10 @@ AddEventHandler('satou_logging:money', function(p)
     local activity, rule = findPayout(type(p.resource) == 'string' and p.resource or nil, reason)
     if not rule then return end
     local source = p.src
-    if rule.soldItems then sales[source] = nil end
-    if rule.reasons and not rule.reasons[reason] then return end
     local cid = identity(source)
     if not cid or cid ~= p.owner then return end
+    if rule.soldItems then sales[source] = nil end
+    if rule.reasons and not rule.reasons[reason] then return end
     if rule.soldItems then
         -- Pug pays before removing the sold items; wait for the successful removal.
         sales[source] = { cid=cid, resource=rule.resource, at=GetGameTimer() }

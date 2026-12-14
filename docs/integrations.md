@@ -12,10 +12,13 @@ qbx_core の入金処理が発火する `satou_logging:money`（satou_logging �
 ジョブ側にクエスト用の完了フックは不要です。発火元が qbx_core で、本人のキャラクターへの
 現金・銀行への正の整数の入金だけを受け付け、通知の citizenid と現在の接続者を照合します。
 
-入金は次のいずれかで活動に結び付けます。
-- 通知の `resource`（入金を依頼したリソース）が活動の resource と一致する
-- 入金理由が `job:<活動のresource>:` で始まる（qb互換オブジェクト経由で `resource` が qbx_core になる場合）
-- 入金理由が活動の `reasons` に含まれる（`unknown` を除く）
+入金は次の順で活動に結び付けます。
+1. 通知の `resource`（入金を依頼したリソース）が活動の resource と一致する
+2. `resource` が代理で支払うリソース（qb互換オブジェクト経由の qbx_core、kqジョブの kq_link）の場合だけ、
+   入金理由が `job:<活動のresource>:` で始まるか、活動の `reasons` に含まれるものを探す
+
+それ以外のリソースからの入金は、理由が一致しても数えません。
+qbx_core の server/player.lua に satou_logging:money の追記が無い場合、仕事系クエストは出題・検証の対象から外れます。
 
 `reasons` を持つ活動はその理由の入金だけを数えます。
 タクシーは Finshed Taxi Route、Urideは rideshare-earning / npc-mission-reward、

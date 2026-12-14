@@ -11,7 +11,7 @@ function DQ.identifier(value, max)
 end
 
 function DQ.activityAvailable(rule, state)
-    return state(rule.resource) == 'started'
+    return state(rule.resource) == 'started' and (rule.signal ~= 'job' or DQ.payoutBridge ~= false)
         and ((rule.signal ~= 'loot' and not rule.soldItems) or state('satou_logging') == 'started')
 end
 

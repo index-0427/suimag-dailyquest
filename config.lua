@@ -79,7 +79,7 @@ Config.Activities = {
     },
     hunting = { resource='wais-hunting', signal='job', cooldown=30 },
     construction = { resource='tw-builderjob', signal='job', reasons={ ['job:tw-builderjob:pay']=true }, cooldown=60 }, -- 時給補填は除外
-    cleaning = { resource='kq_powerwashing', signal='job', cooldown=60 },
+    cleaning = { resource='kq_powerwashing', signal='job', reasons={ ['job:kq_powerwashing:pay']=true }, cooldown=60 },
     recycle = { resource='jim-recycle', signal='recycle', cooldown=5 },
     house = { resource='satou_houserobbery', signal='house', cooldown=60 },
     boosting = { resource='gg_boosting', signal='boosting', cooldown=60 },

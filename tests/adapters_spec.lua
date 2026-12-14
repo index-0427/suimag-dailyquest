@@ -17,7 +17,11 @@ exports={qbx_core={GetPlayerByCitizenId=function(_,cid)
         if currentCid==cid then return {PlayerData={source=source,citizenid=cid}} end
     end
 end}}
+LoadResourceFile=function(resource,path)
+    if resource=='qbx_core' and path=='server/player.lua' then return "TriggerEvent('satou_logging:money', {})" end
+end
 dofile('server/adapters.lua')
+eq(DQ.payoutBridge,true,'payout bridge detected in qbx_core')
 local function event(name,resource,...)
     caller=resource;handlers[name](...)
 end
@@ -58,6 +62,12 @@ for reason,activity in pairs({['job:wais-hunting:sell']='hunting',['job:tw-build
     eq(#calls,before,reason);eq(calls[#calls].activity,activity)
 end
 paid(1,2000,'job:kq_powerwashing:pay','kq_link');before=before+1;eq(calls[#calls].activity,'cleaning')
+paid(1,2000,'job:kq_powerwashing:refund','kq_link')
+paid(1,2000,'npc-mission-reward','evil')
+paid(1,2000,'job:wais-hunting:sell','gg_busjob');before=before+1;eq(calls[#calls].activity,'bus','reported payer wins over reason')
+DQ.payoutBridge=false;paid(1,2000,'job:gg_busjob:pay','gg_busjob');DQ.payoutBridge=true
+eq(DQ.activityAvailable(Config.Activities.recycle,GetResourceState),true)
+DQ.payoutBridge=false;eq(DQ.activityAvailable(Config.Activities.bus,GetResourceState),false,'no bridge, no job draw');DQ.payoutBridge=true
 -- Untrusted origins, unrelated payouts and malformed credits never count.
 paid(1,2000,'unknown','kq_link')
 paid(1,2000,'tw-builderjob hourly top-up','qbx_core')
@@ -293,8 +303,15 @@ sale();states['pug-fishing']='stopped'
 event('satou_logging:inventory','ox_inventory',removed('fish'));eq(#calls,before,'fishing stopped')
 states['pug-fishing']=nil
 event('QBCore:Server:OnPlayerUnload','qbx_core',1)
-paid(1,30000,'unknown','qbx_core')
-event('satou_logging:inventory','ox_inventory',removed('fish'));eq(#calls,before,'unattributed payout is not a sale')
+paid(1,30000,'unknown','evil')
+event('satou_logging:inventory','ox_inventory',removed('fish'));eq(#calls,before,'payout from an unrelated resource is not a sale')
+paid(1,30003,'unknown','qbx_core')
+event('satou_logging:inventory','ox_inventory',removed('fish'));before=before+1
+eq(#calls,before,'sale paid through the qb wrapper still counts with the removal')
+sale()
+paid(1,30004,'sell-fish','pug-fishing',{owner='OLD'})
+event('satou_logging:inventory','ox_inventory',removed('fish'));before=before+1
+eq(#calls,before,'a payout for another character does not discard the pending sale')
 sale()
 paid(1,30001,'sell-gems','pug-fishing')
 event('satou_logging:inventory','ox_inventory',removed('fish'));eq(#calls,before,'later gem payout clears prior sale')
