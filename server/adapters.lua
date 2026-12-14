@@ -97,10 +97,38 @@ AddEventHandler('satou_cargoheist:server:completed', function(locationId, host, 
     for source, cid in pairs(identities) do DQRuntime.signal(source, cid, activity) end
 end)
 
+-- Restaurant dishes bypass ox_inventory's use flow: eating sets hunger/thirst through qbx_core,
+-- then removes exactly one dish. Packing and deliveries remove dishes without feeding anyone.
+local fed = {}
+AddEventHandler('qbx_core:server:onSetMetaData', function(key, _, _, sourceId)
+    if GetInvokingResource() == 'qbx_core' and key == 'hunger' and DQ.integer(sourceId, 1) then
+        fed[sourceId] = GetGameTimer()
+    end
+end)
+
+local function ateDish(op)
+    local food = Config.RestaurantFood
+    if not food or op.resource ~= food.resource or GetResourceState(food.resource) ~= 'started'
+        or type(op.actor) ~= 'table' or not DQ.integer(op.actor.src, 1)
+        or type(op.parts) ~= 'table' or #op.parts ~= 1 then return end
+    local sourceId, part = op.actor.src, op.parts[1]
+    local at, now = fed[sourceId], GetGameTimer()
+    fed[sourceId] = nil
+    if not at or now < at or now - at > 500 then return end
+    local cid = identity(sourceId)
+    if not cid or op.actor.cid ~= cid or type(part) ~= 'table' or part.to ~= nil or type(part.from) ~= 'table'
+        or part.from.type ~= 'player' or part.from.owner ~= cid or type(part.rows) ~= 'table' or #part.rows ~= 1 then return end
+    local row = part.rows[1]
+    if type(row) ~= 'table' or row.item ~= food.item or row.count ~= 1
+        or (type(row.metadata) == 'table' and row.metadata.type == 'packing') then return end
+    DQRuntime.consume(sourceId, cid)
+end
+
 -- The installed inventory bridge reports successful item changes with their original resource and owner.
 AddEventHandler('satou_logging:inventory', function(op)
     if GetInvokingResource() ~= 'ox_inventory' or type(op) ~= 'table' then return end
     if op.action == 'remove' then
+        ateDish(op)
         local activity, rule = findRule('job', op.resource)
         if not rule or not rule.soldItems or type(op.actor) ~= 'table' or not DQ.integer(op.actor.src, 1) then return end
         local sourceId = op.actor.src
@@ -143,7 +171,7 @@ end)
 
 local function clear(sourceId)
     sourceId = tonumber(sourceId)
-    if sourceId then sales[sourceId] = nil end
+    if sourceId then sales[sourceId], fed[sourceId] = nil, nil end
 end
 AddEventHandler('playerDropped', function() clear(source) end)
 AddEventHandler('QBCore:Server:OnPlayerUnload', function(sourceId)

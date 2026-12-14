@@ -64,6 +64,7 @@ ox_inventoryに `black_coin`、`white_coin`、`fle_token` が登録されてい�
 - `metric`: `attendance`（参加日数）/ `playtime`（秒）/ `consume`（使用回数）/ `distance`（移動距離m）/ `duty`（勤務秒）/ `activity`（外部連携）
 - `target`: 正の整数。参加日数は日次1、週次最大7
 - 飲食対象は `Config.Consumables` の実在するアイテム名を指定。現在は対応環境で確認した `water` / `burger` のみ
+- 飲食店の料理は `Config.RestaurantFood`（mt_restaurants の `restaurant_food`）。商品名・効果に関係なく全品が対象。satou_logging が必要
 - `Config.Key` の初期値は `F10`。別のキーに変更でき、`nil` にするとキー登録を無効化
 
 全クリア報酬にFLEトークン（`fle_token`）1枚を追加します。枚数・アイテムIDは `Config.CoinRewards.dailyComplete` / `dailyCompleteItem` で変更できます。既存環境では `sql/schema.sql` の再適用が必要です（自動作成が有効なら起動時に適用）。受取済み・保留中の報酬には遡及付与しません。

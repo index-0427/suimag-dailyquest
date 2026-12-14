@@ -11,6 +11,7 @@ GetResourceState=function(name) return states[name] or 'started' end
 DQRuntime={
     identity=function(source) return players[source] end,
     signal=function(source,cid,activity) calls[#calls+1]={source=source,cid=cid,activity=activity} end,
+    consume=function(source,cid) calls[#calls+1]={source=source,cid=cid,activity='consume'} end,
 }
 exports={qbx_core={GetPlayerByCitizenId=function(_,cid)
     for source,currentCid in pairs(players) do
@@ -324,5 +325,48 @@ eq(#calls,before,'earlier removals cannot satisfy a later sale')
 sale('sell-fish')
 event('satou_logging:inventory','ox_inventory',removed('fish'))
 eq(#calls,before+1,'correctly forwarded reasons still require and accept removal')
+
+
+-- Restaurant dishes count when qbx_core feeds the player and mt_restaurants removes exactly one dish.
+local function dish(extra)
+    local op={action='remove',resource='mt_restaurants',actor={src=1,cid='ONE'},
+        parts={{from={type='player',owner='ONE'},rows={{item='restaurant_food',count=1,metadata={type='food',label='Any'}}}}}}
+    if extra then extra(op) end
+    return op
+end
+local function feed(key,origin) caller=origin or 'qbx_core';handlers['qbx_core:server:onSetMetaData'](key or 'hunger',0,50,1) end
+local function eat(extra) feed('thirst');feed();event('satou_logging:inventory','ox_inventory',dish(extra)) end
+players[1]='ONE';before=#calls
+for _,kind in ipairs({'food','drink','dessert'}) do
+    eat(function(op) op.parts[1].rows[1].metadata={type=kind,label='renamed in game'} end)
+end
+eat(function(op) op.parts[1].rows[1].metadata=nil end)
+eq(#calls,before+4,'any restaurant dish counts once');eq(calls[#calls].activity,'consume');eq(calls[#calls].cid,'ONE')
+before=#calls
+event('satou_logging:inventory','ox_inventory',dish())
+feed('thirst');event('satou_logging:inventory','ox_inventory',dish())
+feed(nil,'evil');event('satou_logging:inventory','ox_inventory',dish())
+feed();timer=timer+501;event('satou_logging:inventory','ox_inventory',dish())
+feed();event('satou_logging:inventory','ox_inventory',dish());event('satou_logging:inventory','ox_inventory',dish())
+before=before+1;eq(#calls,before,'feeding is consumed by one removal')
+for _,mutate in ipairs({
+    function(op) op.resource='ox_inventory' end,
+    function(op) op.parts[1].rows[1].count=2 end,
+    function(op) op.parts[1].rows[1].item='burger' end,
+    function(op) op.parts[1].rows[1].metadata.type='packing' end,
+    function(op) op.parts[1].rows[2]={item='restaurant_food',count=1} end,
+    function(op) op.parts[1].to={type='stash'} end,
+    function(op) op.parts[1].from.owner='OTHER' end,
+    function(op) op.parts[1].from.type='stash' end,
+    function(op) op.actor.cid='OTHER' end,
+    function(op) op.actor.src='1' end,
+    function(op) op.parts[2]=op.parts[1] end,
+    function(op) op.action='move' end,
+}) do eat(mutate) end
+caller='evil';feed();handlers['satou_logging:inventory'](dish())
+states.mt_restaurants='stopped';eat();states.mt_restaurants=nil
+local food=Config.RestaurantFood;Config.RestaurantFood=nil;eat();Config.RestaurantFood=food
+feed();event('QBCore:Server:OnPlayerUnload','qbx_core',1);event('satou_logging:inventory','ox_inventory',dish())
+eq(#calls,before,'packing, deliveries, moves and spoofed reports are not meals')
 
 print(('adapters: %d assertions passed'):format(count))

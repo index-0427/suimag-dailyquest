@@ -452,15 +452,20 @@ lib.callback.register(prefix..'reroll',function(source,questId,periodStart)
 end)
 
 -- Local server event ONLY. Never RegisterNetEvent this event or trust client completion reports.
-AddEventHandler('ox_inventory:usedItem', function(sourceId, itemName)
-    if not Config.Consumables[itemName] or GetInvokingResource() ~= 'ox_inventory' then return end
+function DQRuntime.consume(sourceId, expectedCitizenId)
     local now = GetGameTimer()
     local previous = consumption[sourceId]
     if previous and now >= previous and now - previous < Config.ConsumeCooldownSeconds * 1000 then return end
     consumption[sourceId] = now
     run(sourceId, function(session, timestamp)
+        if expectedCitizenId and session.citizenid ~= expectedCitizenId then return { ok=false, error='player_unavailable' } end
         DQStore.consume(session.citizenid, timestamp, DQDebug.active(sourceId,session))
     end,sessions[sourceId] and DQDebug.active(sourceId,sessions[sourceId]))
+end
+
+AddEventHandler('ox_inventory:usedItem', function(sourceId, itemName)
+    if not Config.Consumables[itemName] or GetInvokingResource() ~= 'ox_inventory' then return end
+    DQRuntime.consume(sourceId)
 end)
 
 local function unload(sourceId)

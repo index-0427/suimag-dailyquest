@@ -18,7 +18,7 @@
 | --- | --- | --- | ---: | --- |
 | daily_visit | 今日の街歩き | 1日 | $150000 | Qboxのキャラクター参加 |
 | daily_time | 街で過ごす30分 | 30分 | $150000 | サーバー接続時間 |
-| daily_meals | 食事を忘れずに | 3回 | $150000 | ox_inventoryの使用完了 |
+| daily_meals | 食事を忘れずに | 3回 | $150000 | ox_inventoryの使用完了・飲食店の料理の飲食 |
 | daily_walk | 街角ウォーキング | 1km | $150000 | OneSyncのサーバー位置観測 |
 | daily_cycle | ペダルをこいで | 3km | $150000 | OneSyncのサーバー位置観測 |
 | daily_drive | 今日のドライブ | 8km | $150000 | OneSyncのサーバー位置観測 |
@@ -47,7 +47,7 @@
 | --- | --- | --- | ---: | --- |
 | weekly_visits | 今週の常連 | 3日 | $500000 | Qboxのキャラクター参加 |
 | weekly_time | 街と過ごす一週間 | 180分 | $500000 | サーバー接続時間 |
-| weekly_meals | 一週間の食卓 | 15回 | $500000 | ox_inventoryの使用完了 |
+| weekly_meals | 一週間の食卓 | 15回 | $500000 | ox_inventoryの使用完了・飲食店の料理の飲食 |
 | weekly_walk | 一週間の街歩き | 7km | $500000 | OneSyncのサーバー位置観測 |
 | weekly_cycle | サイクリング週間 | 20km | $500000 | OneSyncのサーバー位置観測 |
 | weekly_drive | 街をつなぐドライバー | 60km | $500000 | OneSyncのサーバー位置観測 |

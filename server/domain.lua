@@ -42,6 +42,8 @@ function DQ.validate(config)
     for name, value in pairs(config.Consumables) do
         assert(DQ.identifier(name) and value == true, 'Invalid consumable')
     end
+    local food = config.RestaurantFood
+    assert(food == nil or (type(food) == 'table' and DQ.identifier(food.resource) and DQ.identifier(food.item)), 'Invalid restaurant food')
     assert(type(config.Tracking) == 'table' and DQ.integer(config.Tracking.sampleSeconds, 1, 10), 'Invalid tracking interval')
     for _, mode in ipairs({ 'walk', 'cycle', 'drive' }) do
         assert(DQ.integer(config.Tracking.maxSpeed[mode], 1, 150), 'Invalid movement speed cap')

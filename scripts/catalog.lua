@@ -12,7 +12,7 @@ local function collector(q)
         return rule.resource .. (rule.signal=='loot' and '：戦利品取得通知' or rule.signal=='job' and '：入金通知' or '：完了通知')
     end
     return ({attendance='Qboxのキャラクター参加',playtime='サーバー接続時間',
-        consume='ox_inventoryの使用完了',distance='OneSyncのサーバー位置観測',duty='Qboxの出勤状態'})[q.metric]
+        consume='ox_inventoryの使用完了・飲食店の料理の飲食',distance='OneSyncのサーバー位置観測',duty='Qboxの出勤状態'})[q.metric]
 end
 io.write([[
 # クエスト一覧

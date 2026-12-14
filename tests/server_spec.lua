@@ -246,6 +246,9 @@ handlers['ox_inventory:usedItem'](1,'water');handlers['ox_inventory:usedItem'](1
 eq(row('ALPHA','daily_meals').progress,1)
 advance(3);handlers['ox_inventory:usedItem'](1,'burger')
 eq(row('ALPHA','daily_meals').progress,2)
+-- Restaurant meals are reported for a bound character; a reused source cannot take them.
+advance(3);DQRuntime.consume(1,'SOMEONE_ELSE');eq(row('ALPHA','daily_meals').progress,2)
+advance(3);DQRuntime.consume(1,'ALPHA');eq(row('ALPHA','daily_meals').progress,3)
 -- First item use before menu/timer must still have a cooldown.
 player(3,'FIRSTITEM');handlers['ox_inventory:usedItem'](3,'water');handlers['ox_inventory:usedItem'](3,'water')
 eq(row('FIRSTITEM','daily_meals').progress,1)

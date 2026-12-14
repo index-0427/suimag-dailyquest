@@ -12,6 +12,8 @@ Config.AutoCreateTables = true
 Config.RequestCooldownMs = 1000
 Config.ConsumeCooldownSeconds = 3
 Config.Consumables = { water = true, burger = true }
+-- 飲食店の料理（商品名・効果はメタデータなのでゲーム内で変えても全品対象）。nil で無効。satou_logging が必要。
+Config.RestaurantFood = { resource = 'mt_restaurants', item = 'restaurant_food' }
 
 -- 金銭報酬は全クエスト共通。デイリー3件で45万＋全クリア20万、ウィークリー2件で100万。
 Config.Rewards = { account='bank', daily=150000, dailyComplete=200000, weekly=500000 }
@@ -29,7 +31,7 @@ Config.Quests = {
     },
     {
         id = 'daily_meals', period = 'daily', metric = 'consume', target = 3,
-        title = '食事を忘れずに', description = '水またはバーガーを合計3回使用する。', unit = '回',
+        title = '食事を忘れずに', description = '水・バーガー・飲食店の料理を合計3回飲食する。', unit = '回',
     },
     {
         id = 'weekly_visits', period = 'weekly', metric = 'attendance', target = 3,
@@ -41,7 +43,7 @@ Config.Quests = {
     },
     {
         id = 'weekly_meals', period = 'weekly', metric = 'consume', target = 15,
-        title = '一週間の食卓', description = '今週、水またはバーガーを合計15回使用する。', unit = '回',
+        title = '一週間の食卓', description = '今週、水・バーガー・飲食店の料理を合計15回飲食する。', unit = '回',
     },
 }
 
